@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="pt">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="favicon.png">
+    <title>Nossas Velas | M&G Aromas</title>
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Montserrat:wght@200;300;400&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <style>
+        /* MANTENDO SEUS ESTILOS ORIGINAIS PARA CONSISTÊNCIA */
+        :root {
+            --bege: #d4a373;
+            --off-white: #faf9f6;
+            --cinza-claro: #f2efea;
+            --preto-luxo: #000000;
+            --texto: #4a4a4a;
+            --bege-ouro: #c49466;
+        }
+
+        * {
+            box-sizing: border-box;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--off-white);
+            margin: 0;
+            color: var(--texto);
+            font-family: 'Montserrat', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* ESTILOS DA BARRA E HEADER (IGUAIS AO INDEX) */
+        #toast {
+            visibility: hidden;
+            min-width: 300px;
+            background-color: var(--preto-luxo);
+            color: #fff;
+            text-align: center;
+            border-radius: 2px;
+            padding: 16px;
+            position: fixed;
+            z-index: 2000;
+            left: 50%;
+            bottom: 30px;
+            transform: translateX(-50%);
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            border-bottom: 3px solid var(--bege);
+        }
+
+        #toast.show {
+            visibility: visible;
+            animation: fadein 0.5s, fadeout 0.5s 2.5s;
+        }
+
+        #barra-carrinho {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            background: var(--preto-luxo);
+            color: white;
+            padding: 9px 5%;
+            text-align: center;
+            font-size: 0.70rem;
+            letter-spacing: 2px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+        }
+
+        #btn-finalizar {
+            background: white;
+            color: var(--preto-luxo);
+            border: none;
+            padding: 5px 15px;
+            cursor: pointer;
+            font-size: 0.65rem;
+            font-weight: bold;
+            display: none;
+            transition: 0.3s;
+        }
+
+        .top-bar {
+            position: fixed;
+            top: 31px;
+            left: 0;
+            width: 100%;
+            height: 90px;
+            background-color: #000000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 5%;
+            z-index: 1000;
+        }
+
+        .logo-texto {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.7rem;
+            letter-spacing: 8px;
+            color: #ffffff;
+            text-transform: uppercase;
+            text-decoration: none;
+            font-weight: 300;
+        }
+
+        .logo-ampersand {
+            font-style: italic;
+            color: #c49466;
+            margin: 0 3px;
+        }
+
+        nav ul {
+            list-style: none;
+            display: flex;
+            gap: 40px;
+            margin: 0;
+            padding: 0;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: #ffffff;
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            font-weight: 300;
+            transition: 0.4s;
+        }
+
+        nav a:hover {
+            color: #c49466;
+        }
+
+        main {
+            margin-top: 121px;
+        }
+
+        /* VITRINE DE VELAS */
+        .secao-vitrine {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 80px 5%;
+        }
+
+        .grid-minimalista {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 40px 20px;
+        }
+
+        .card-vitrine {
+            display: flex;
+            flex-direction: column;
+            text-decoration: none;
+            color: inherit;
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .img-wrapper {
+            width: 100%;
+            height: 320px;
+            overflow: hidden;
+            background: #fcfbf9;
+            margin-bottom: 15px;
+        }
+
+        .card-vitrine img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 1.2s ease;
+        }
+
+        .card-vitrine:hover img {
+            transform: scale(1.05);
+        }
+
+        .card-vitrine h3 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.1rem;
+            font-weight: 300;
+            margin: 0 0 5px 0;
+            letter-spacing: 1px;
+        }
+
+        .card-vitrine .preco {
+            font-size: 0.75rem;
+            color: var(--bege-ouro);
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+
+        .btn-add-minimal {
+            background: none;
+            border: none;
+            border-bottom: 1px solid #000;
+            color: #000;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.55rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            padding: 5px 0;
+            width: fit-content;
+            cursor: pointer;
+            opacity: 0.5;
+            transition: 0.4s;
+        }
+
+        .card-vitrine:hover .btn-add-minimal {
+            opacity: 1;
+            color: var(--bege-ouro);
+            border-bottom: 1px solid var(--bege-ouro);
+        }
+
+        .v-col-4 {
+            grid-column: span 4;
+        }
+
+        @media (max-width: 992px) {
+            .v-col-4 {
+                grid-column: span 6;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .v-col-4 {
+                grid-column: span 12;
+            }
+        }
+
+        /* FOOTER (IGUAL AO INDEX) */
+        .footer-final {
+            background-color: var(--cinza-claro);
+            padding: 80px 10% 40px;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .footer-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 50px;
+        }
+
+        .footer-col h4 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .footer-col p {
+            font-size: 0.8rem;
+            line-height: 1.8;
+            color: #666;
+        }
+
+        .footer-bottom {
+            text-align: center;
+            border-top: 1px solid #ddd;
+            padding-top: 30px;
+            font-size: 0.6rem;
+            letter-spacing: 3px;
+            color: #aaa;
+            margin-top: 60px;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 1.5s forwards;
+        }
+
+        .whatsapp-float {
+            position: fixed;
+            width: 60px;
+            height: 60px;
+            bottom: 40px;
+            right: 40px;
+            background-color: #5f5244;
+            color: #FFF;
+            border-radius: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            z-index: 1000;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="toast">Mensagem</div>
+
+    <div id="barra-carrinho">
+        <span><i class="fa fa-shopping-bag"></i> <span id="cart-count">0</span> ITENS | TOTAL: R$ <span
+                id="cart-total">0.00</span></span>
+        <button onclick="irParaCheckout()" id="btn-finalizar">FINALIZAR COMPRA</button>
+    </div>
+
+    <header class="top-bar">
+        <a href="index.html" class="logo-texto">M<span class="logo-ampersand">&</span>G</a>
+        <nav>
+            <ul>
+                <li><a href="index.html">Início</a></li>
+                <li><a href="velas.html" style="color: var(--bege-ouro);">Nossas Velas</a></li>
+                <li><a href="origens.html">Origens</a></li>
+                <li><a href="cuidados.html">Cuidados</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <section class="secao-vitrine">
+            <div style="text-align: center; margin-bottom: 60px;">
+                <span style="font-size: 0.6rem; letter-spacing: 8px; text-transform: uppercase;">Catálogo
+                    Completo</span>
+                <h2
+                    style="font-family:'Cormorant Garamond'; font-size: 2.5rem; font-weight: 300; font-style: italic; margin-top: 10px;">
+                    Velas Artesanais</h2>
+            </div>
+
+            <div class="grid-minimalista">
+                <div class="card-vitrine v-col-4">
+                    <div class="img-wrapper"><img src="vela1.jpg" alt="Vela"></div>
+                    <h3>Jardim de Figueiras</h3>
+                    <span class="preco">R$ 64,90</span>
+                    <button class="btn-add-minimal" onclick="adicionar('Jardim de Figueiras', 64.90, 'vela1.jpg')">+
+                        Adicionar</button>
+                </div>
+
+                <div class="card-vitrine v-col-4">
+                    <div class="img-wrapper"><img src="vela2.jpg" alt="Vela"></div>
+                    <h3>Lumière Cítrica</h3>
+                    <span class="preco">R$ 64,90</span>
+                    <button class="btn-add-minimal" onclick="adicionar('Lumière Cítrica', 64.90, 'vela2.jpg')">+
+                        Adicionar</button>
+                </div>
+
+                <div class="card-vitrine v-col-4">
+                    <div class="img-wrapper"><img src="vela3.jpg" alt="Vela"></div>
+                    <h3>Vanilla Deluxe</h3>
+                    <span class="preco">R$ 64,90</span>
+                    <button class="btn-add-minimal" onclick="adicionar('Vanilla Deluxe', 64.90, 'vela3.jpg')">+
+                        Adicionar</button>
+                </div>
+
+                <div class="card-vitrine v-col-4">
+                    <div class="img-wrapper"><img src="vela4.jpg" alt="Vela"></div>
+                    <h3>Flor de Cerejeira</h3>
+                    <span class="preco">R$ 64,90</span>
+                    <button class="btn-add-minimal" onclick="adicionar('Flor de Cerejeira', 64.90, 'vela4.jpg')">+
+                        Adicionar</button>
+                </div>
+
+                <div class="card-vitrine v-col-4">
+                    <div class="img-wrapper"><img src="vela5.jpg" alt="Vela"></div>
+                    <h3>Chá Branco</h3>
+                    <span class="preco">R$ 64,90</span>
+                    <button class="btn-add-minimal" onclick="adicionar('Chá Branco', 64.90, 'vela5.jpg')">+
+                        Adicionar</button>
+                </div>
+
+                <div class="card-vitrine v-col-4">
+                    <div class="img-wrapper"><img src="vela6.jpg" alt="Vela"></div>
+                    <h3>Lavanda Francesa</h3>
+                    <span class="preco">R$ 64,90</span>
+                    <button class="btn-add-minimal" onclick="adicionar('Lavanda Francesa', 64.90, 'vela6.jpg')">+
+                        Adicionar</button>
+                </div>
+
+                <div class="card-vitrine v-col-4">
+                    <div class="img-wrapper"><img src="vela1.jpg" alt="Vela"></div>
+                    <h3>Madeiras Nobres</h3>
+                    <span class="preco">R$ 64,90</span>
+                    <button class="btn-add-minimal" onclick="adicionar('Madeiras Nobres', 64.90, 'vela1.jpg')">+
+                        Adicionar</button>
+                </div>
+
+                <div class="card-vitrine v-col-4">
+                    <div class="img-wrapper"><img src="vela2.jpg" alt="Vela"></div>
+                    <h3>Canela e Maçã</h3>
+                    <span class="preco">R$ 64,90</span>
+                    <button class="btn-add-minimal" onclick="adicionar('Canela e Maçã', 64.90, 'vela2.jpg')">+
+                        Adicionar</button>
+                </div>
+
+                <div class="card-vitrine v-col-4">
+                    <div class="img-wrapper"><img src="vela3.jpg" alt="Vela"></div>
+                    <h3>Brisa do Mar</h3>
+                    <span class="preco">R$ 64,90</span>
+                    <button class="btn-add-minimal" onclick="adicionar('Brisa do Mar', 64.90, 'vela3.jpg')">+
+                        Adicionar</button>
+                </div>
+
+                <div class="card-vitrine v-col-4">
+                    <div class="img-wrapper"><img src="vela4.jpg" alt="Vela"></div>
+                    <h3>Alecrim Fresh</h3>
+                    <span class="preco">R$ 64,90</span>
+                    <button class="btn-add-minimal" onclick="adicionar('Alecrim Fresh', 64.90, 'vela4.jpg')">+
+                        Adicionar</button>
+                </div>
+
+                <div class="card-vitrine v-col-4">
+                    <div class="img-wrapper"><img src="vela5.jpg" alt="Vela"></div>
+                    <h3>Capim Limão</h3>
+                    <span class="preco">R$ 64,90</span>
+                    <button class="btn-add-minimal" onclick="adicionar('Capim Limão', 64.90, 'vela5.jpg')">+
+                        Adicionar</button>
+                </div>
+
+                <div class="card-vitrine v-col-4">
+                    <div class="img-wrapper"><img src="vela6.jpg" alt="Vela"></div>
+                    <h3>Bamboo Real</h3>
+                    <span class="preco">R$ 64,90</span>
+                    <button class="btn-add-minimal" onclick="adicionar('Bamboo Real', 64.90, 'vela6.jpg')">+
+                        Adicionar</button>
+                </div>
+
+                <main class="fade-in">
+                </main>
+            </div>
+        </section>
+    </main>
+
+    <a href="https://wa.me/5554996343116" class="whatsapp-float" target="_blank">
+        <i class="fa-brands fa-whatsapp"></i>
+    </a>
+
+    <footer class="footer-final" id="contacto">
+        <div class="footer-container">
+            <div class="footer-col">
+                <p class="logo-texto" style="color: var(--preto-luxo); font-size: 1.5rem; margin-bottom: 15px;">M<span
+                        class="logo-ampersand">&</span>G</p>
+                <p>Aromas que transcendem o ambiente e tocam a alma. Velas feitas à mão com cera vegetal.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Contato</h4>
+                <p><i class="far fa-envelope"></i> mgaromas0@gmail.com</p>
+                <p><i class="fas fa-phone-alt"></i> +55 54 99634 3116</p>
+            </div>
+            <div class="footer-col">
+                <h4>Atendimento</h4>
+                <p>Segunda a Sexta</p>
+                <p>09:00 às 18:00</p>
+            </div>
+            <div class="footer-col">
+                <h4>Siga-nos</h4>
+                <p><i class="fab fa-instagram"></i> @usemg_aromas</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 M&G AROMAS | CNPJ: 21.907.109/0001-87</p>
+        </div>
+    </footer>
+
+    <script>
+        // Inicializa as variáveis pegando os dados salvos ou criando novos se estiverem vazios
+        let carrinho = JSON.parse(sessionStorage.getItem('mg_carrinho')) || {};
+        let total = parseFloat(sessionStorage.getItem('mg_total')) || 0;
+
+        // Função que roda ao carregar a página para garantir que a barra exiba os dados salvos
+        function carregarCarrinho() {
+            const salvoCarrinho = sessionStorage.getItem('mg_carrinho');
+            const salvoTotal = sessionStorage.getItem('mg_total');
+
+            if (salvoCarrinho && salvoTotal) {
+                carrinho = JSON.parse(salvoCarrinho);
+                total = parseFloat(salvoTotal);
+            }
+            atualizarBarra();
+        }
+
+        // Adiciona itens e salva no navegador
+        function adicionar(nome, preco, img) {
+            if (carrinho[nome]) {
+                carrinho[nome].quantidade += 1;
+            } else {
+                carrinho[nome] = {
+                    preco: preco,
+                    imagem: img,
+                    quantidade: 1
+                };
+            }
+            total += preco;
+            salvarEAtualizar();
+            mostrarToast(nome + " adicionada ao carrinho!");
+        }
+
+        // NOVA FUNÇÃO: Remove itens sem esvaziar o carrinho todo
+        function remover(nome) {
+            if (carrinho[nome]) {
+                // subtrai o valor do item multiplicado pela quantidade do total geral
+                total -= (carrinho[nome].preco * carrinho[nome].quantidade);
+
+                // deleta apenas este produto do objeto
+                delete carrinho[nome];
+
+                // garante que o total não fique negativo por erros de dízima
+                if (total < 0) total = 0;
+
+                salvarEAtualizar();
+                mostrarToast("Item removido.");
+            }
+        }
+
+        // Função central para salvar os dados e atualizar a interface
+        function salvarEAtualizar() {
+            sessionStorage.setItem('mg_carrinho', JSON.stringify(carrinho));
+            sessionStorage.setItem('mg_total', total.toFixed(2));
+            atualizarBarra();
+        }
+
+        function atualizarBarra() {
+            let totalItens = 0;
+            for (let id in carrinho) {
+                totalItens += carrinho[id].quantidade;
+            }
+
+            const countElement = document.getElementById('cart-count');
+            const totalElement = document.getElementById('cart-total');
+            const btnFinalizar = document.getElementById('btn-finalizar');
+
+            if (countElement) countElement.innerText = totalItens;
+            if (totalElement) totalElement.innerText = total.toFixed(2);
+
+            if (btnFinalizar) {
+                btnFinalizar.style.display = totalItens > 0 ? 'inline-block' : 'none';
+            }
+        }
+
+        function irParaCheckout() {
+            if (Object.keys(carrinho).length === 0) {
+                mostrarToast("O seu carrinho está vazio!");
+                return;
+            }
+            window.location.href = 'checkout.html';
+        }
+
+        function mostrarToast(msg) {
+            const t = document.getElementById("toast");
+            if (t) {
+                t.innerText = msg;
+                t.className = "show";
+                setTimeout(() => { t.className = ""; }, 3000);
+            }
+        }
+
+        // Executa a carga inicial
+        window.addEventListener('pageshow', carregarCarrinho);
+        document.addEventListener('DOMContentLoaded', carregarCarrinho);
+    </script>
+</body>
+
+</html>

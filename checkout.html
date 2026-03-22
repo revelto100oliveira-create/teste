@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="pt">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="favicon.png">
+    <title>Finalizar Pedido | M&G Aromas</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400&family=Montserrat:wght@200;300;400&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --bege: #d4a373;
+            --preto-luxo: #1a1a1a;
+            --off-white: #faf9f6;
+            --texto: #4a4a4a;
+            --borda: #e0e0e0;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--off-white);
+            font-family: 'Montserrat', sans-serif;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: var(--texto);
+        }
+
+        .container-checkout {
+            background: white;
+            width: 100%;
+            max-width: 1000px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.05);
+            border-radius: 8px;
+            overflow: hidden;
+            margin: 20px;
+        }
+
+        .lado-resumo {
+            background-color: #fcfbf9;
+            padding: 60px 40px;
+            border-right: 1px solid #f0ede9;
+        }
+
+        .lado-formulario {
+            padding: 60px 40px;
+        }
+
+        h2 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 2.4rem;
+            font-weight: 300;
+            margin-bottom: 40px;
+            color: var(--preto-luxo);
+            letter-spacing: 2px;
+        }
+
+        .item-resumo {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+            border-bottom: 1px solid #f0ede9;
+            padding-bottom: 15px;
+        }
+
+        .btn-qty {
+            cursor: pointer;
+            border: 1px solid #ddd;
+            background: white;
+            padding: 2px 8px;
+            transition: 0.3s;
+        }
+
+        .btn-qty:hover {
+            background: #eee;
+        }
+
+        .total-container {
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 2px solid var(--bege);
+            font-size: 1.4rem;
+            font-family: 'Cormorant Garamond', serif;
+            display: flex;
+            justify-content: space-between;
+            color: var(--preto-luxo);
+        }
+
+        .campo-grupo {
+            margin-bottom: 25px;
+            position: relative;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px 0;
+            border: none;
+            border-bottom: 1px solid var(--borda);
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.85rem;
+            outline: none;
+            background: transparent;
+            transition: border-color 0.4s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        input:focus {
+            border-bottom-color: var(--bege);
+        }
+
+        .btn-enviar {
+            background: var(--preto-luxo);
+            color: white;
+            width: 100%;
+            padding: 20px;
+            border: none;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            font-size: 0.75rem;
+            font-weight: 400;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            margin-top: 30px;
+        }
+
+        .btn-enviar:hover {
+            background: var(--bege);
+            transform: translateY(-2px);
+        }
+
+        .btn-enviar:disabled {
+            background: #999;
+            cursor: not-allowed;
+        }
+
+        .btn-voltar {
+            display: block;
+            margin-top: 30px;
+            text-decoration: none;
+            color: #999;
+            font-size: 0.7rem;
+            letter-spacing: 2px;
+            text-align: center;
+            text-transform: uppercase;
+            transition: color 0.3s;
+        }
+
+        #mensagem-sucesso {
+            display: none;
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        #mensagem-sucesso i {
+            color: var(--bege);
+            font-size: 4rem;
+            margin-bottom: 25px;
+        }
+
+        @media (max-width: 800px) {
+            .container-checkout {
+                grid-template-columns: 1fr;
+            }
+
+            .lado-resumo {
+                order: 2;
+                padding: 40px 20px;
+            }
+
+            .lado-formulario {
+                order: 1;
+                padding: 40px 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container-checkout" id="checkout-box">
+        <div class="lado-resumo">
+            <h2>O seu Pedido</h2>
+            <div id="lista-itens-checkout"></div>
+            <div class="total-container">
+                <span>TOTAL</span>
+                <strong><span id="valor-total-checkout">0.00</span>R$</strong>
+            </div>
+        </div>
+
+        <div class="lado-formulario">
+            <div id="conteudo-form">
+                <h2>Finalizar</h2>
+                <form id="formPedidoGoogle">
+                    <div class="campo-grupo">
+                        <input type="text" name="Nome" placeholder="Nome Completo" required>
+                    </div>
+                    <div class="campo-grupo">
+                        <input type="text" name="Endereco" placeholder="Endereço completo" required>
+                    </div>
+                    <div class="campo-grupo">
+                        <input type="tel" name="Telefone" id="campo-tel" placeholder="Telefone / WhatsApp" required>
+                    </div>
+                    <div class="campo-grupo">
+                        <input type="email" name="Email" placeholder="E-mail" required>
+                    </div>
+
+                    <input type="hidden" name="Resumo_Pedido" id="hidden-resumo">
+                    <input type="hidden" name="Total_Pagar" id="hidden-total">
+
+                    <button type="submit" class="btn-enviar" id="btn-finalizar-checkout">Confirmar Pedido</button>
+                </form>
+                <a href="index.html" class="btn-voltar">← Voltar à Loja</a>
+            </div>
+
+            <div id="mensagem-sucesso">
+                <i class="fa fa-check-circle"></i>
+                <h2 style="margin-bottom: 15px;">Obrigado!</h2>
+                <p style="line-height: 1.8;">O seu pedido foi recebido com sucesso.<br>
+                    Iremos entrar em contacto em breve.</p>
+                <a href="index.html" class="btn-enviar"
+                    style="display:inline-block; width:auto; padding: 15px 40px; text-decoration:none;">Voltar ao
+                    Início</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const URL_SCRIPT = 'https://script.google.com/macros/s/AKfycbz71W7gyoK9KG4yaJhz5cLcrb7mFpDtUBI8gBA8CFwYGEfSJy-17_DZmY-Dx9UFF2A/exec';
+
+        // Carregar dados iniciais
+        let dadosCarrinho = JSON.parse(localStorage.getItem('mg_carrinho')) || {};
+
+        function inicializarCheckout() {
+            const containerItens = document.getElementById('lista-itens-checkout');
+            const valorExibido = document.getElementById('valor-total-checkout');
+            let resumoTexto = "";
+            let novoTotal = 0;
+
+            // Se o objeto estiver vazio, limpamos a tela e o LocalStorage
+            if (Object.keys(dadosCarrinho).length === 0) {
+                containerItens.innerHTML = "<p>O carrinho está vazio.</p>";
+                valorExibido.innerText = "0.00";
+                // Limpeza de segurança para o Index
+                localStorage.removeItem('mg_carrinho');
+                localStorage.removeItem('mg_total');
+                return;
+            }
+
+            containerItens.innerHTML = "";
+
+            for (let nome in dadosCarrinho) {
+                const item = dadosCarrinho[nome];
+                const subtotal = item.preco * item.quantidade;
+                novoTotal += subtotal;
+                resumoTexto += `${nome} (x${item.quantidade}) | `;
+
+                containerItens.innerHTML += `
+        <div class="item-resumo">
+            <div style="display:flex; align-items:center; gap:10px;">
+                <img src="${item.imagem}" style="width:40px; height:40px; object-fit:cover; border-radius:4px;">
+                <div>
+                    <span style="display:block; font-weight:500;">${nome}</span>
+                    <small>${item.preco.toFixed(2)}R$</small>
+                </div>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+                <button type="button" class="btn-qty" onclick="alterarQtd('${nome}', -1)">-</button>
+                <span>${item.quantidade}</span>
+                <button type="button" class="btn-qty" onclick="alterarQtd('${nome}', 1)">+</button>
+                <button type="button" onclick="removerItem('${nome}')" style="border:none; background:none; color:#ff4444; cursor:pointer; margin-left:5px;">
+                    <i class="fa fa-trash"></i>
+                </button>
+            </div>
+        </div>`;
+            }
+
+            valorExibido.innerText = novoTotal.toFixed(2);
+            document.getElementById('hidden-total').value = novoTotal.toFixed(2) + "R$";
+            document.getElementById('hidden-resumo').value = resumoTexto;
+
+            // Atualiza o total no LocalStorage SEMPRE que houver cálculo
+            localStorage.setItem('mg_total', novoTotal.toFixed(2));
+        }
+
+        function alterarQtd(nome, mudanca) {
+            if (dadosCarrinho[nome]) {
+                dadosCarrinho[nome].quantidade += mudanca;
+                if (dadosCarrinho[nome].quantidade <= 0) {
+                    delete dadosCarrinho[nome];
+                }
+                salvarERecarregar();
+            }
+        }
+
+        function removerItem(nome) {
+            if (confirm("Remover este item?")) {
+                delete dadosCarrinho[nome];
+                salvarERecarregar();
+            }
+        }
+
+        function salvarERecarregar() {
+            // Se após a alteração o carrinho estiver vazio, removemos as chaves do LocalStorage
+            if (Object.keys(dadosCarrinho).length === 0) {
+                localStorage.removeItem('mg_carrinho');
+                localStorage.removeItem('mg_total');
+            } else {
+                localStorage.setItem('mg_carrinho', JSON.stringify(dadosCarrinho));
+            }
+            inicializarCheckout();
+        }
+
+        document.getElementById('formPedidoGoogle').addEventListener('submit', function (e) {
+            e.preventDefault();
+            const btn = document.getElementById('btn-finalizar-checkout');
+            const telCampo = document.getElementById('campo-tel').value;
+            const telLimpo = telCampo.replace(/\D/g, '');
+
+            if (telLimpo.length < 9) {
+                alert("Insira um telefone válido.");
+                return;
+            }
+
+            btn.innerText = "A PROCESSAR...";
+            btn.disabled = true;
+
+            const formData = new FormData(this);
+            formData.set('Telefone', telLimpo);
+
+            fetch(URL_SCRIPT, { method: 'POST', body: formData })
+                .then(() => {
+                    // Limpeza total após sucesso
+                    localStorage.removeItem('mg_carrinho');
+                    localStorage.removeItem('mg_total');
+                    document.getElementById('conteudo-form').style.display = 'none';
+                    document.getElementById('mensagem-sucesso').style.display = 'block';
+                    // Também oculta o resumo para ficar limpo
+                    document.querySelector('.lado-resumo').style.display = 'none';
+                    document.querySelector('.container-checkout').style.gridTemplateColumns = '1fr';
+                })
+                .catch(() => {
+                    alert("Erro ao enviar pedido.");
+                    btn.disabled = false;
+                    btn.innerText = "Confirmar Pedido";
+                });
+        });
+        localStorage.clear();
+        inicializarCheckout();
+    </script>
+
+</body>
+
+</html>

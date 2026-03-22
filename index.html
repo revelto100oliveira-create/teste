@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="pt">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="favicon.png">
+    <title>M&G Aromas | Luxo em Velas Artesanais</title>
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Montserrat:wght@200;300;400&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <style>
+        :root {
+            --bege: #d4a373;
+            --off-white: #faf9f6;
+            --cinza-claro: #f2efea;
+            --preto-luxo: #000000;
+            --texto: #4a4a4a;
+        }
+
+        * {
+            box-sizing: border-box;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--off-white);
+            margin: 0;
+            color: var(--texto);
+            font-family: 'Montserrat', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* NOTIFICAÇÃO TOAST */
+        #toast {
+            visibility: hidden;
+            min-width: 300px;
+            background-color: var(--preto-luxo);
+            color: #fff;
+            text-align: center;
+            border-radius: 2px;
+            padding: 16px;
+            position: fixed;
+            z-index: 2000;
+            left: 50%;
+            bottom: 30px;
+            transform: translateX(-50%);
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            border-bottom: 3px solid var(--bege);
+        }
+
+        #toast.show {
+            visibility: visible;
+            animation: fadein 0.5s, fadeout 0.5s 2.5s;
+        }
+
+        /* BARRA DE SISTEMA */
+        #barra-carrinho {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            background: var(--preto-luxo);
+            color: white;
+            padding: 9px 5%;
+            text-align: center;
+            font-size: 0.70rem;
+            letter-spacing: 2px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+        }
+
+        #btn-finalizar {
+            background: white;
+            color: var(--preto-luxo);
+            border: none;
+            padding: 5px 15px;
+            cursor: pointer;
+            font-size: 0.65rem;
+            font-weight: bold;
+            display: none;
+            transition: 0.3s;
+        }
+
+        /* HEADER */
+        .top-bar {
+            position: fixed;
+            top: 31px;
+            /* Espaço para a barra de carrinho */
+            left: 0;
+            width: 100%;
+            height: 90px;
+            background-color: #000000;
+            /* Preto absoluto sólido */
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 5%;
+            z-index: 1000;
+            box-sizing: border-box;
+            border: none;
+            /* Remove qualquer linha ou borda */
+        }
+
+        .logo-texto {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.7rem;
+            letter-spacing: 8px;
+            color: #ffffff;
+            text-transform: uppercase;
+            text-decoration: none;
+            font-weight: 300;
+        }
+
+        .logo-ampersand {
+            font-style: italic;
+            color: #c49466;
+            /* O bege/amarelo original de Origens e Cuidados */
+            margin: 0 3px;
+        }
+
+        nav ul {
+            list-style: none;
+            display: flex;
+            gap: 40px;
+            margin: 0;
+            padding: 0;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: #ffffff;
+            /* Branco puro para contraste no preto */
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            font-weight: 300;
+            transition: 0.4s;
+        }
+
+        nav a:hover {
+            color: #c49466;
+            /* Muda para o bege no hover para elegância */
+        }
+
+        /* Compensação para o conteúdo não ficar escondido sob o cabeçalho fixo */
+        main {
+            margin-top: 121px;
+        }
+
+        .descricao-produto {
+            font-size: 0.75rem;
+            font-weight: 300;
+            color: #1a1a1a;
+            margin-bottom: 20px;
+            padding: 0 10px;
+            line-height: 1.4;
+            min-height: 40px;
+        }
+
+        .whatsapp-float {
+            position: fixed;
+            width: 60px;
+            height: 60px;
+            bottom: 40px;
+            right: 40px;
+            background-color: #5f5244;
+            color: #FFF;
+            border-radius: 50px;
+            text-align: center;
+            font-size: 30px;
+            box-shadow: 2px 2px 10px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            transition: transform 0.3s, ease;
+        }
+
+        .whatsapp-float:hover {
+            transform: scale(1.1);
+            color: #FFF;
+        }
+
+        @media (max-width: 768px) {
+            .whatsapp-float {
+                width: 50px;
+                height: 50px;
+                bottom: 24px;
+                right: 30px;
+                font-size: 25px;
+            }
+        }
+
+        /* HERO SLIDESHOW */
+        .hero {
+            position: relative;
+            height: 78.5vh;
+            width: 100%;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            text-align: center;
+        }
+
+        .hero-slides {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+        }
+
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            opacity: 0;
+            transition: opacity 1.2s ease-in-out;
+        }
+
+        .slide.active {
+            opacity: 1;
+        }
+
+        .hero-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.36);
+            z-index: 1;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            max-width: 850px;
+            padding: 0 20px;
+        }
+
+        .hero-content h2 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 3rem;
+            font-weight: 300;
+            line-height: 1.2;
+            margin: 0;
+        }
+
+        /* PRODUTOS */
+        .secao-comum {
+            min-height: 100vh;
+            padding: 150px 5%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            background-color: var(--cinza-claro);
+        }
+
+        .secao-vitrine {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 180px 5%;
+        }
+
+        .grid-minimalista {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 60px 30px;
+            /* Mais espaço vertical entre as linhas */
+        }
+
+        .card-vitrine {
+            display: flex;
+            flex-direction: column;
+            text-decoration: none;
+            color: inherit;
+            transition: var(--transicao);
+            position: relative;
+        }
+
+        .img-wrapper {
+            width: 100%;
+            height: 420px;
+            overflow: hidden;
+            background: #fcfbf9;
+            margin-bottom: 20px;
+        }
+
+        .card-vitrine img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 1.2s ease;
+        }
+
+        .card-vitrine:hover img {
+            transform: scale(1.03);
+        }
+
+        .card-vitrine h3 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.3rem;
+            font-weight: 300;
+            margin-bottom: 8px;
+            letter-spacing: 1px;
+        }
+
+        .card-vitrine .preco {
+            font-size: 0.75rem;
+            color: var(--bege-ouro);
+            letter-spacing: 2px;
+            margin-bottom: 15px;
+        }
+
+        /* Botão de Carrinho Ultra Minimalista */
+        .btn-add-minimal {
+            background: none;
+            border: none;
+            border-bottom: 1px solid var(--preto-fosco);
+            color: var(--preto-fosco);
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.6rem;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            padding: 5px 0;
+            width: fit-content;
+            cursor: pointer;
+            opacity: 0.4;
+            transition: 0.4s;
+        }
+
+        .card-vitrine:hover .btn-add-minimal {
+            opacity: 1;
+            border-bottom: 1px solid var(--bege-ouro);
+            color: var(--bege-ouro);
+        }
+
+        /* Grid Assimétrico Suave */
+        .v-col-6 {
+            grid-column: span 6;
+        }
+
+        .v-col-4 {
+            grid-column: span 4;
+        }
+
+        @media (max-width: 768px) {
+
+            .v-col-6,
+            .v-col-4 {
+                grid-column: span 12;
+            }
+        }
+
+        /* Layout Assimétrico similar ao Cuidados/Origens */
+        .v-item-grande {
+            grid-column: span 7;
+        }
+
+        .v-item-medio {
+            grid-column: span 5;
+            background-color: #fdfcfb;
+        }
+
+        @media (max-width: 900px) {
+
+            .v-item-grande,
+            .v-item-medio {
+                grid-column: span 12;
+            }
+        }
+
+        /* FOOTER */
+        .footer-final {
+            background-color: var(--cinza-claro);
+            padding: 80px 10% 40px;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .footer-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 50px;
+        }
+
+        .footer-col h4 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .footer-col p {
+            font-size: 0.8rem;
+            line-height: 1.8;
+            color: #666;
+        }
+
+        .footer-bottom {
+            text-align: center;
+            border-top: 1px solid #ddd;
+            padding-top: 30px;
+            font-size: 0.6rem;
+            letter-spacing: 3px;
+            color: #aaa;
+            margin-top: 60px;
+        }
+
+        @keyframes fadein {
+            from {
+                bottom: 0;
+                opacity: 0;
+            }
+
+            to {
+                bottom: 30px;
+                opacity: 1;
+            }
+        }
+
+        @keyframes fadeout {
+            from {
+                bottom: 30px;
+                opacity: 1;
+            }
+
+            to {
+                bottom: 0;
+                opacity: 0;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .top-bar {
+                position: relative;
+                background: var(--preto-luxo);
+                top: 0;
+                flex-direction: column;
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="toast">Mensagem</div>
+
+    <div id="barra-carrinho">
+        <span><i class="fa fa-shopping-bag"></i> <span id="cart-count">0</span> ITENS | TOTAL: <span
+                id="cart-total">0.00</span>
+            <R$>
+        </span>
+        <button onclick="irParaCheckout()" id="btn-finalizar">FINALIZAR COMPRA</button>
+    </div>
+
+    <header class="top-bar">
+        <a href="index.html" class="logo-texto">
+            M<span class="logo-ampersand">&</span>G
+        </a>
+
+        <nav>
+            <ul>
+                <li><a href="index.html">Coleção Essencial</a></li>
+                <li><a href="velas.html">Velas</a></li>
+                <li><a href="origens.html">Origens</a></li>
+                <li><a href="cuidados.html">Cuidados</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main id="main-content">
+        <section class="hero">
+            <div class="hero-slides">
+                <div class="slide active" style="background-image: url('hero1.jpg');"></div>
+                <div class="slide" style="background-image: url('hero2.jpg');"></div>
+                <div class="slide" style="background-image: url('hero3.jpg');"></div>
+
+            </div>
+            <div class="hero-overlay"></div>
+            <div class="hero-content">
+                <h2>Com o <em>perfume</em> certo, sua rotina pode ser <em>extraordinária</em>.</h2>
+            </div>
+        </section>
+
+        <section class="secao-vitrine" id="loja">
+            <div style="text-align: center; margin-bottom: 100px;">
+                <span class="label" style="font-size: 0.6rem; letter-spacing: 10px;">Coleção Limitada</span>
+                <h2 style="font-family:'Cormorant Garamond'; font-size: 2.5rem; font-weight: 300; font-style: italic;">
+                    Coleção Essencial</h2>
+            </div>
+
+            <div class="grid-minimalista">
+                <div class="card-vitrine v-col-6">
+                    <div class="img-wrapper"><img src="vela1.jpg"></div>
+                    <h3>Jardim de Figueiras</h3>
+                    <span class="preco">R$ 64,90</span>
+                    <button class="btn-add-minimal" onclick="adicionar('Jardim de Figueiras', 64.90, 'vela1.jpg')">+
+                        Adicionar</button>
+                </div>
+
+                <div class="card-vitrine v-col-6">
+                    <div class="img-wrapper"><img src="vela2.jpg"></div>
+                    <h3>Lumière Cítrica</h3>
+                    <span class="preco">R$ 64,90</span>
+                    <button class="btn-add-minimal" onclick="adicionar('Lumière Cítrica', 64.90, 'vela2.jpg')">+
+                        Adicionar</button>
+                </div>
+
+                <div class="card-vitrine v-col-4">
+                    <div class="img-wrapper" style="height: 350px;"><img src="vela3.jpg"></div>
+                    <h3>Vanilla</h3>
+                    <span class="preco">R$ 64,90</span>
+                    <button class="btn-add-minimal" onclick="adicionar('Vanilla', 64.90, 'vela3.jpg')">+
+                        Adicionar</button>
+                </div>
+
+                <div class="card-vitrine v-col-4">
+                    <div class="img-wrapper" style="height: 350px;"><img src="vela4.jpg"></div>
+                    <h3>Flor de Cerejeira</h3>
+                    <span class="preco">R$ 64,90</span>
+                    <button class="btn-add-minimal" onclick="adicionar('Flor de Cerejeira', 64.90, 'vela4.jpg')">+
+                        Adicionar</button>
+                </div>
+
+                <div class="card-vitrine v-col-4">
+                    <div class="img-wrapper" style="height: 350px;"><img src="vela5.jpg"></div>
+                    <h3>Chá Branco</h3>
+                    <span class="preco">R$ 64,90</span>
+                    <button class="btn-add-minimal" onclick="adicionar('Chá Branco', 64.90, 'vela5.jpg')">+
+                        Adicionar</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <a href="https://wa.me/5554996343116?text=Olá! Gostaria de saber mais sobre as velas." class="whatsapp-float"
+        target="_blank">
+        <i class="fa-brands fa-whatsapp"></i>
+    </a>
+    <footer class="footer-final" id="contacto">
+        <div class="footer-container">
+            <div class="footer-col">
+                <p class="logo-texto" style="color: var(--preto-luxo); font-size: 1.5rem; margin-bottom: 15px;">M<span
+                        class="logo-ampersand">&</span>G</p>
+                <p>Aromas que transcendem o ambiente e tocam a alma. Velas feitas à mão com cera vegetal.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Contato</h4>
+                <p><i class="far fa-envelope"></i> mgaromas0@gmail.com</p>
+                <p><i class="fas fa-phone-alt"></i> +55 54 99634 3116</p>
+            </div>
+            <div class="footer-col">
+                <h4>Atendimento</h4>
+                <p>Segunda a Sexta</p>
+                <p>09:00 às 18:00</p>
+            </div>
+            <div class="footer-col">
+                <h4>Siga-nos</h4>
+                <p><i class="fab fa-instagram"></i> @usemg_aromas</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 M&G AROMAS | CNPJ: 21.907.109/0001-87</p>
+        </div>
+    </footer>
+
+    <script>
+
+        let carrinho = JSON.parse(sessionStorage.getItem('mg_carrinho')) || {};
+        let total = parseFloat(sessionStorage.getItem('mg_total')) || 0;
+
+        function carregarCarrinho() {
+            const salvoCarrinho = sessionStorage.getItem('mg_carrinho');
+            const salvoTotal = sessionStorage.getItem('mg_total');
+
+            if (salvoCarrinho && salvoTotal) {
+                carrinho = JSON.parse(salvoCarrinho);
+                total = parseFloat(salvoTotal);
+            } else {
+                carrinho = {};
+                total = 0;
+            }
+            atualizarBarra();
+        }
+
+        function adicionar(nome, preco, img) {
+            if (carrinho[nome]) {
+                carrinho[nome].quantidade += 1;
+            } else {
+                carrinho[nome] = {
+                    preco: preco,
+                    imagem: img,
+                    quantidade: 1
+                };
+            }
+            total += preco;
+            salvarNoSessionStorage();
+            atualizarBarra();
+            mostrarToast(nome + " adicionada ao carrinho!");
+        }
+
+        function salvarNoSessionStorage() {
+            sessionStorage.setItem('mg_carrinho', JSON.stringify(carrinho));
+            sessionStorage.setItem('mg_total', total.toFixed(2));
+        }
+
+        function atualizarBarra() {
+            let totalItens = 0;
+            for (let id in carrinho) {
+                totalItens += carrinho[id].quantidade;
+            }
+
+            const countElement = document.getElementById('cart-count');
+            const totalElement = document.getElementById('cart-total');
+            const btnFinalizar = document.getElementById('btn-finalizar');
+
+            if (countElement) countElement.innerText = totalItens;
+            if (totalElement) totalElement.innerText = total.toFixed(2);
+
+            if (btnFinalizar) {
+                btnFinalizar.style.display = totalItens > 0 ? 'inline-block' : 'none';
+            }
+        }
+
+        function irParaCheckout() {
+            if (Object.keys(carrinho).length === 0) {
+                mostrarToast("O seu carrinho está vazio!");
+                return;
+            }
+            salvarNoSessionStorage();
+            window.location.href = 'checkout.html';
+        }
+
+        function voltarParaHome() {
+            if (window.location.pathname.includes('index.html') || window.location.pathname === '/') {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else {
+                window.location.href = 'index.html';
+            }
+        }
+
+        function mostrarToast(msg) {
+            const t = document.getElementById("toast");
+            if (t) {
+                t.innerText = msg;
+                t.className = "show";
+                setTimeout(() => { t.className = ""; }, 3000);
+            }
+        }
+
+        let cur = 0;
+        const slides = document.querySelectorAll('.slide');
+        if (slides.length > 0) {
+            setInterval(() => {
+                slides[cur].classList.remove('active');
+                cur = (cur + 1) % slides.length;
+                slides[cur].classList.add('active');
+            }, 4000);
+        }
+
+        const telInput = document.getElementById('campo-tel');
+        if (telInput) {
+            telInput.addEventListener('input', (e) => {
+                let value = e.target.value.replace(/\D/g, '');
+                value = value.substring(0, 11);
+                if (value.length === 0) {
+                    e.target.value = '';
+                } else if (value.length <= 2) {
+                    e.target.value = `+55 (${value}`;
+                } else if (value.length <= 6) {
+                    e.target.value = `+55 (${value.slice(0, 2)}) ${value.slice(2)}`;
+                } else if (value.length <= 10) {
+                    e.target.value = `+55 (${value.slice(0, 2)}) ${value.slice(2, 6)}-${value.slice(6)}`;
+                } else {
+                    e.target.value = `+55 (${value.slice(0, 2)}) ${value.slice(2, 7)}-${value.slice(7)}`;
+                }
+            });
+        }
+
+        window.addEventListener('pageshow', carregarCarrinho);
+        document.addEventListener('DOMContentLoaded', carregarCarrinho);
+    </script>
+</body>
+
+</html>
